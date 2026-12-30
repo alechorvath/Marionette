@@ -144,6 +144,20 @@ import Testing
         model.disconnect()
     }
 
+    @Test func aMouseButtonStaysHeldWhileTheWatchCrossesTheEdge() async throws {
+        let fixture = try twoDisplays()
+        let model = try await fixture.connectedModel()
+        let session = fixture.backend.sessions[0]
+        model.pointerButtons(.primary, at: ViewPoint(x: 200, y: 150))
+        for _ in 0..<4 { model.watchMoved(by: ViewVector(dx: 600, dy: 0)) }
+        #expect(model.pointerDisplay?.id == model.layout.displays[1].id)
+        model.pointerButtons([], at: ViewPoint(x: 200, y: 150))
+        try await waitUntil { session.receivedInput.compactMap(\.pointer).last?.buttons.isEmpty == true }
+        let pressed = session.receivedInput.compactMap(\.pointer).drop { $0.buttons.isEmpty }.dropLast()
+        #expect(pressed.allSatisfy { $0.buttons == .primary })
+        model.disconnect()
+    }
+
     @Test func oneDisplayHasNowhereToGo() async throws {
         let fixture = try Fixture()
         let model = try await fixture.connectedModel()

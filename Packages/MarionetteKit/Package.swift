@@ -19,6 +19,7 @@ let package = Package(
         .package(path: "../AppleScreenSharing"),
         .package(path: "../SwiftVNCClient"),
         .package(path: "../SwiftSSH2"),
+        .package(path: "../WatchLink"),
     ],
     targets: [
         .target(
@@ -35,6 +36,7 @@ let package = Package(
                 .product(name: "VNCBackend", package: "SwiftVNCClient"),
                 .product(name: "RemoteDesktopInteraction", package: "RemoteDesktopInteraction"),
                 .product(name: "RemoteDesktopRender", package: "RemoteDesktopMedia"),
+                .product(name: "WatchLink", package: "WatchLink"),
             ],
             resources: [.process("Resources")]
         ),
@@ -47,6 +49,7 @@ let package = Package(
                 .product(name: "RemoteDesktopInteraction", package: "RemoteDesktopInteraction"),
                 .product(name: "RemoteDesktopTransport", package: "RemoteDesktopTransport"),
                 .product(name: "SwiftSSH2TestSupport", package: "SwiftSSH2"),
+                .product(name: "WatchLink", package: "WatchLink"),
             ]
         ),
     ],

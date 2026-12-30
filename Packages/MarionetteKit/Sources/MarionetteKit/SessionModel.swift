@@ -179,6 +179,11 @@ public final class SessionModel: Identifiable {
     @ObservationIgnored private var inputPreferences: SessionPreferences
     /// Mouse, trackpad and Pencil: an absolute pointer with its own set of held buttons.
     @ObservationIgnored private var pointerInterpreter = PointerInterpreter()
+    /// The trackpad on Apple Watch: also a pointer with its own set of held buttons, moved from
+    /// wherever it is.
+    @ObservationIgnored private var watchPointer = PointerInterpreter(configuration: SessionModel.watchConfiguration)
+    /// When a hardware key last went down, on the clock's ``AppClock/uptime``.
+    @ObservationIgnored private(set) var lastHardwareKeyTime = -Double.infinity
     /// Every key currently held, on screen or on a hardware keyboard.
     @ObservationIgnored private var keyboard = KeyboardState()
     /// Repeats the held key; ends by itself once that key is up.
@@ -597,7 +602,7 @@ public final class SessionModel: Identifiable {
     /// position it starts at): this client's pointer, which a trackpad-style touch moves from
     /// where it is, goes on from there. Not while a button is held here.
     private func remotePointerMoved(to desktopPosition: PixelPoint) {
-        guard let display = pointerDisplay, heldButtons.isEmpty, pointerInterpreter.heldButtons.isEmpty,
+        guard let display = pointerDisplay, !holdsAnyButton,
               display.frameInDesktop.contains(desktopPosition)
         else { return }
         uiState.pointer = PixelPoint(x: desktopPosition.x - Double(display.frameInDesktop.x), y: desktopPosition.y - Double(display.frameInDesktop.y))
@@ -1812,7 +1817,11 @@ public final class SessionModel: Identifiable {
     /// `relative`: the input moves the pointer from where it is (a trackpad), so it goes on with the
     /// display the pointer is on, which may be the one on the monitor. Otherwise the input points at
     /// the device's display, and the pointer comes back to it if the input moved it.
-    private func interact(relative: Bool, _ body: (inout InteractionContext) -> [InteractionEffect]) {
+    ///
+    /// `fromWatch`: every pointer event names all buttons that are down, so what the Watch holds is
+    /// added to the events of the others and what they hold to the Watch's. A drag held on the Watch
+    /// goes on while a finger or a mouse moves the pointer, and the other way round.
+    private func interact(relative: Bool, fromWatch: Bool = false, _ body: (inout InteractionContext) -> [InteractionEffect]) {
         let onMonitor = relative ? monitorPointerDisplay : nil
         var context = InteractionContext(
             viewport: onMonitor.map(monitorViewport(for:)) ?? uiState.viewport,
@@ -1825,9 +1834,10 @@ public final class SessionModel: Identifiable {
             context.pointer = display.clamping(context.pointer)
         }
         let startPointer = context.pointer
-        let hadButtons = !heldButtons.isEmpty || !pointerInterpreter.heldButtons.isEmpty
+        let hadButtons = holdsAnyButton
         let effects = body(&context)
         heldButtons = context.buttons
+        let heldElsewhere = fromWatch ? heldButtons.union(pointerInterpreter.heldButtons) : watchPointer.heldButtons
         // The monitor's picture is always fitted: what a gesture did to its stand-in is dropped.
         if onMonitor == nil, context.viewport != uiState.viewport { uiState.viewport = context.viewport }
         let broughtBack = !relative && uiState.pointerDisplay != nil
@@ -1839,8 +1849,11 @@ public final class SessionModel: Identifiable {
         var pressed = hadButtons
         for effect in effects {
             switch effect {
+            case .input(.pointer(var pointer)):
+                pointer.buttons.formUnion(heldElsewhere)
+                if !pointer.buttons.isEmpty { pressed = true }
+                deliver(.pointer(pointer))
             case .input(let event):
-                if case .pointer(let pointer) = event, !pointer.buttons.isEmpty { pressed = true }
                 deliver(event)
             case .viewportChanged:
                 if onMonitor == nil { pushGeometry() }
@@ -1850,7 +1863,15 @@ public final class SessionModel: Identifiable {
             }
         }
         if hadButtons || !effects.isEmpty { showLocalPointer() }
-        if pressed, heldButtons.isEmpty, pointerInterpreter.heldButtons.isEmpty { consumeOneShotModifiers() }
+        if pressed, !holdsAnyButton { consumeOneShotModifiers() }
+    }
+
+    /// Whether any button is down on the remote machine.
+    var holdsAnyButton: Bool { !allHeldButtons.isEmpty }
+
+    /// Held by fingers, by a mouse or Pencil, or on the Watch.
+    private var allHeldButtons: PointerButtons {
+        heldButtons.union(pointerInterpreter.heldButtons).union(watchPointer.heldButtons)
     }
 
     /// The display on the monitor, while the pointer is on it.
@@ -1894,7 +1915,7 @@ public final class SessionModel: Identifiable {
             show(display: destination.id, zoom: uiState.viewport.mode == .actualSize ? .actualSize : .fit)
         }
         uiState.pointer = arrival
-        deliver(.pointer(PointerEvent(display: destination.id, position: arrival, buttons: heldButtons, layoutGeneration: layout.generation)))
+        deliver(.pointer(PointerEvent(display: destination.id, position: arrival, buttons: allHeldButtons, layoutGeneration: layout.generation)))
         if destination.id == selectedDisplay?.id, uiState.viewport.reveal(arrival) != .zero {
             pushGeometry()
         }
@@ -1940,6 +1961,54 @@ public final class SessionModel: Identifiable {
     /// One Apple Pencil sample: the tip is the pointer, touching is the primary button.
     public func pencil(_ sample: TouchSample) {
         interact(relative: false) { pointerInterpreter.pencil(sample, context: &$0) }
+    }
+
+    // MARK: Apple Watch
+
+    /// What ``WatchTrackpad`` passes on is final: speeds, direction and acceleration are applied.
+    private static let watchConfiguration: GestureConfiguration = {
+        var configuration = GestureConfiguration()
+        configuration.naturalScrolling = true
+        configuration.scrollSpeed = 1
+        configuration.momentum = false
+        return configuration
+    }()
+
+    /// Moves the pointer from where it is, in view points, as a finger does in trackpad mode.
+    func watchMoved(by delta: ViewVector) {
+        interact(relative: true, fromWatch: true) { context in
+            let from = context.viewport.viewPoint(for: context.pointer)
+            let aim = ViewPoint(x: from.x + delta.dx, y: from.y + delta.dy)
+            let wanted = context.viewport.remotePoint(for: aim, clamped: false)
+            var effects = watchPointer.move(to: aim, context: &context)
+            guard context.target != nil else { return effects }
+            if context.viewport.reveal(context.pointer) != .zero { effects.append(.viewportChanged) }
+            if wanted != context.pointer { effects.append(.pointerPushedPastEdge(wanted)) }
+            return effects
+        }
+    }
+
+    /// The complete set of buttons now held on the Watch.
+    func watchButtons(_ buttons: PointerButtons) {
+        interact(relative: true, fromWatch: true) {
+            watchPointer.setButtons(buttons, at: $0.viewport.viewPoint(for: $0.pointer), context: &$0)
+        }
+    }
+
+    /// Scrolls what is under the pointer. Positive moves the content right and down.
+    func watchScrolled(by delta: ViewVector, phase: ScrollEvent.Phase) {
+        let time = dependencies.clock.uptime
+        interact(relative: true, fromWatch: true) {
+            watchPointer.scroll(
+                by: delta, at: $0.viewport.viewPoint(for: $0.pointer), phase: phase, isPrecise: true, time: time, context: &$0
+            )
+        }
+    }
+
+    /// Lets go of what the Watch holds, which nobody chose: the Watch went quiet.
+    func releaseWatchInput() {
+        if !watchPointer.heldButtons.isEmpty { fileDrags.inputWillBeReleased(everything: false) }
+        interact(relative: true, fromWatch: true) { watchPointer.cancel(context: &$0) }
     }
 
     private var nextGestureDeadline: Double? {
@@ -2081,6 +2150,7 @@ public final class SessionModel: Identifiable {
         source: KeyboardState.Source = .onScreen
     ) {
         guard acceptsInput else { return }
+        if source == .hardware { lastHardwareKeyTime = dependencies.clock.uptime }
         sendWaitingBarKeys()
         press(key, characters: characters, charactersIgnoringModifiers: charactersIgnoringModifiers, source: source)
     }
@@ -2405,6 +2475,7 @@ public final class SessionModel: Identifiable {
         fileDrags.inputWillBeReleased(everything: notifyingRemote)
         cancelGestures()
         interact(relative: false) { pointerInterpreter.cancel(context: &$0) }
+        interact(relative: true, fromWatch: true) { watchPointer.cancel(context: &$0) }
         barTouches = BarKeyTouches()
         barTouchGeneration += 1
         tappedBarKey?.release.cancel()

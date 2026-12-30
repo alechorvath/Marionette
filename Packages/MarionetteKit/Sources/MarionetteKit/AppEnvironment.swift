@@ -106,6 +106,7 @@ public final class AppEnvironment {
     public let defaults: UserDefaults
     public let repository: ComputerRepository
     public let sessions: SessionStore
+    public let watch: WatchTrackpad
     public let library: LibraryModel
     /// When to ask for a review and for a donation.
     public let support: SupportPrompts
@@ -158,6 +159,7 @@ public final class AppEnvironment {
             }
             return dependencies
         }
+        watch = WatchTrackpad(sessions: sessions, defaults: defaults, clock: clock)
         sessions.onSessionClosed = { [weak library, weak sessions] in
             library?.activeComputerIDs = sessions?.activeComputerIDs ?? []
             library?.reload()

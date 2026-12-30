@@ -13,6 +13,8 @@ public final class SessionStore {
     public var presented: SessionModel?
     /// A computer whose editor should open, set when a failed session asks to edit its connection.
     public var editRequest: UUID?
+    /// Whether the app is in front and takes input.
+    public private(set) var isActive = false
 
     @ObservationIgnored private let makeDependencies: () -> SessionModel.Dependencies
     /// Called when a session closes, so the library can refresh thumbnails and dates.
@@ -60,6 +62,7 @@ public final class SessionStore {
 
     /// Call synchronously from the system's notification: drawing stops before anything is suspended.
     public func applicationWillResignActive() {
+        isActive = false
         for session in sessions { session.sceneDidResignActive() }
     }
 
@@ -72,6 +75,7 @@ public final class SessionStore {
     }
 
     public func applicationDidBecomeActive() {
+        isActive = true
         for session in sessions { session.sceneDidBecomeActive() }
     }
 
