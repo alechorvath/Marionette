@@ -4,7 +4,7 @@
 #
 # Copies standard input to standard output with each value given replaced by ‹id›, so that a
 # script's output can be shown without the team, profile, key or device identifiers in it. Anything
-# shaped like a UUID or a device UDID is replaced too, and so are the names in the list of
+# shaped like a UUID, a device UDID or an email address is replaced too, and so are the names in the list of
 # destinations xcodebuild prints when it cannot find the one it was given.
 #
 #   <command> 2>&1 | Scripts/redact.sh [--device <udid>] [value…]
@@ -40,6 +40,7 @@ REDACT="$(printf '%s\n' ${values[@]+"${values[@]}"})" perl -e '
         $line =~ s/\b[0-9A-F]{8}-(?:[0-9A-F]{4}-){3}[0-9A-F]{12}\b/‹id›/gi;
         $line =~ s/\b[0-9A-F]{8}-[0-9A-F]{16}\b/‹id›/gi;
         $line =~ s/\b[0-9a-f]{40}\b/‹id›/gi;
+        $line =~ s/[\w.+-]+\@[\w-]+(?:\.[\w-]+)+/‹id›/g;
         $line =~ s/\bname:[^,}]*/name:‹name›/g if $line =~ /\{ platform:/;
         print $line;
     }'

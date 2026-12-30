@@ -18,11 +18,13 @@ succeeds; nothing else is committed or pushed.
 - `gh auth status` succeeds and `git remote -v` names the GitHub repository.
 - `Scripts/sign-archive.sh check upload` passes. If it does not:
   - For each setting it names as missing, ask the person in one message for the path to the App Store
-    provisioning profile, the path to the App Store Connect API key (`AuthKey_<key id>.p8`) and the
-    issuer ID (App Store Connect › Users and Access › Integrations).
+    provisioning profile, the path to the Watch app's unless the first covers both, the path to the
+    App Store Connect API key (`AuthKey_<key id>.p8`) and the issuer ID (App Store Connect › Users
+    and Access › Integrations).
   - Save each answer with `Scripts/env.sh set MARIONETTE_DISTRIBUTION_PROFILE <path>`,
-    `… MARIONETTE_ASC_KEY <path>` and `… MARIONETTE_ASC_ISSUER <id>`. This creates `.env` from
-    `.env.example` if there is none. Do not repeat the values in your replies.
+    `… MARIONETTE_WATCH_DISTRIBUTION_PROFILE <path>`, `… MARIONETTE_ASC_KEY <path>` and
+    `… MARIONETTE_ASC_ISSUER <id>`. This creates `.env` from `.env.example` if there is none. Do not
+    repeat the values in your replies.
   - Run the check again. A profile that has expired, is for development or is for another app has to
     be replaced by the person in their developer account; say which, and stop.
 

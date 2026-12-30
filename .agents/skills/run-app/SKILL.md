@@ -51,6 +51,9 @@ that check a failed build leaves the old app on the device and the launch looks 
   one from the keychain or Xcode's folder yourself. Save it with
   `Scripts/env.sh set MARIONETTE_DEVELOPMENT_PROFILE <path>` once they agree, or when they ask you to
   remember it. Do the same when they say it has been renewed or replaced.
+- The Watch app inside needs a profile too: `MARIONETTE_WATCH_DEVELOPMENT_PROFILE`, unless the first
+  covers both. With `MARIONETTE_DEVELOPMENT_TEAM` and `MARIONETTE_BUNDLE_ID` set instead of profiles,
+  Xcode registers identifiers and the device with that team: ask the person before the first such run.
 - If the device is missing, or the person names another one, save it with
   `Scripts/env.sh set MARIONETTE_DEVICE --connected [model]`, which keeps the identifier out of the
   conversation. Keep the team, the profile and the device identifier out of files, commits and

@@ -6,13 +6,21 @@
 # profiles. Prints "<profile uuid> <team id>" on standard output for the calling script, and
 # explains any problem on standard error without naming the profile, the team or a device.
 #
-#   Scripts/provisioning-profile.sh development <profile> [device udid]
-#   Scripts/provisioning-profile.sh app-store <profile>
+#   Scripts/provisioning-profile.sh [--watch] development <profile> [device udid]
+#   Scripts/provisioning-profile.sh [--watch] app-store <profile>
 #
+# --watch checks it for the Watch app instead, which has an identifier and so a profile of its own.
 # A development profile must allow debugging and, when a device is given, include it. An App Store
 # profile must list no devices.
 set -euo pipefail
-bundle_id="llc.turing.Marionette"
+app="llc.turing.Marionette"
+hint=""
+if [[ "${1:-}" == --watch ]]; then
+    app="$app.watchkitapp"
+    hint=" The Watch app takes one of its own: save it with Scripts/env.sh set MARIONETTE_WATCH_"
+    [[ "${2:-}" == development ]] && hint+="DEVELOPMENT_PROFILE <path>" || hint+="DISTRIBUTION_PROFILE <path>"
+    shift
+fi
 
 kind="${1:-}"
 profile="${2:-}"
@@ -40,7 +48,7 @@ debuggable="$(get Entitlements.get-task-allow)"
 # The identifier is "<prefix>.<bundle id or a pattern ending in *>".
 pattern="${app_id#*.}"
 # shellcheck disable=SC2053 # the pattern is matched as a glob on purpose
-[[ "$bundle_id" == $pattern ]] || fail "is for another app."
+[[ "$app" == $pattern ]] || fail "is not for $app.$hint"
 
 case "$kind" in
     development)

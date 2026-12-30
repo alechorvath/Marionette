@@ -6,22 +6,26 @@
 # installs it on a device or uploads it to App Store Connect.
 #
 #   Scripts/sign-archive.sh device <archive> [--profile <development profile>] [--device <udid>]
+#                                  [--watch-profile <development profile>]
 #   Scripts/sign-archive.sh upload <archive> [--profile <App Store profile>] [--key <AuthKey_<key id>.p8>]
 #                                  [--issuer <issuer id>] [--key-id <key id>]
+#                                  [--watch-profile <App Store profile>]
 #   Scripts/sign-archive.sh check device|upload      checks the settings without signing anything
 #
 # <archive> is a .xcarchive or a .zip holding one (the workflow's artifact). Settings not given as
-# options come from .env (see Scripts/env.sh): MARIONETTE_DEVELOPMENT_PROFILE and MARIONETTE_DEVICE
-# for a device; MARIONETTE_DISTRIBUTION_PROFILE, MARIONETTE_ASC_KEY, MARIONETTE_ASC_ISSUER and,
-# when the key's file name does not give it, MARIONETTE_ASC_KEY_ID for an upload. The signing
-# certificate (Apple Development or Apple Distribution) must be in the login keychain. The team,
-# profile, device and key identifiers are kept out of everything this prints.
+# options come from .env (see Scripts/env.sh): MARIONETTE_DEVELOPMENT_PROFILE,
+# MARIONETTE_WATCH_DEVELOPMENT_PROFILE and MARIONETTE_DEVICE for a device;
+# MARIONETTE_DISTRIBUTION_PROFILE, MARIONETTE_WATCH_DISTRIBUTION_PROFILE, MARIONETTE_ASC_KEY,
+# MARIONETTE_ASC_ISSUER and, when the key's file name does not give it, MARIONETTE_ASC_KEY_ID for an
+# upload. Without a profile for the Watch app the other has to cover both, as a wildcard one does.
+# The signing certificate (Apple Development or Apple Distribution) must be in the login keychain. The
+# team, profile, device and key identifiers are kept out of everything this prints.
 set -euo pipefail
 # No cd: relative paths in the arguments are the caller's.
 scripts="$(cd "$(dirname "$0")" && pwd)"
 bundle_id="llc.turing.Marionette"
 
-usage() { sed -n '8,11p' "$0" | sed 's/^# //' >&2; exit 2; }
+usage() { sed -n '8,13p' "$0" | sed 's/^# //' >&2; exit 2; }
 fail() { echo "error: $*" >&2; exit 1; }
 
 while IFS= read -r -d '' setting; do export "$setting"; done < <("$scripts/env.sh" load)
@@ -43,8 +47,10 @@ fi
 
 if [[ "$mode" == device ]]; then
     profile="${MARIONETTE_DEVELOPMENT_PROFILE:-}"
+    watch_profile="${MARIONETTE_WATCH_DEVELOPMENT_PROFILE:-}"
 else
     profile="${MARIONETTE_DISTRIBUTION_PROFILE:-}"
+    watch_profile="${MARIONETTE_WATCH_DISTRIBUTION_PROFILE:-}"
 fi
 device="${MARIONETTE_DEVICE:-}"
 key="${MARIONETTE_ASC_KEY:-}"
@@ -54,6 +60,7 @@ while [[ $# -gt 0 ]]; do
     [[ $# -ge 2 ]] || usage
     case "$1" in
         --profile) profile="$2" ;;
+        --watch-profile) watch_profile="$2" ;;
         --device) [[ "$mode" == device ]] || usage; device="$2" ;;
         --key) [[ "$mode" == upload ]] || usage; key="$2" ;;
         --issuer) [[ "$mode" == upload ]] || usage; issuer="$2" ;;
@@ -69,6 +76,7 @@ if [[ "$mode" == device ]]; then
     [[ -n "$profile" ]] || fail "no development profile: pass --profile, or save one with Scripts/env.sh set MARIONETTE_DEVELOPMENT_PROFILE <path>"
     [[ -n "$device" ]] || fail "no device: pass --device, or save the connected one with Scripts/env.sh set MARIONETTE_DEVICE --connected"
     read -r uuid team < <("$scripts/provisioning-profile.sh" development "$profile" "$device") || exit 1
+    read -r watch_uuid watch_team < <("$scripts/provisioning-profile.sh" --watch development "${watch_profile:-$profile}") || exit 1
     certificate="Apple Development"
 else
     [[ -n "$profile" ]] || fail "no App Store profile: pass --profile, or save one with Scripts/env.sh set MARIONETTE_DISTRIBUTION_PROFILE <path>"
@@ -82,8 +90,10 @@ else
         [[ "$(basename "$key")" == AuthKey_*.p8 ]] || fail "the key's file name does not give its ID: pass --key-id, or save it with Scripts/env.sh set MARIONETTE_ASC_KEY_ID <key id>"
     fi
     read -r uuid team < <("$scripts/provisioning-profile.sh" app-store "$profile") || exit 1
+    read -r watch_uuid watch_team < <("$scripts/provisioning-profile.sh" --watch app-store "${watch_profile:-$profile}") || exit 1
     certificate="Apple Distribution"
 fi
+[[ "$watch_team" == "$team" ]] || fail "the two profiles are of different teams."
 # A certificate's team is its subject's OU; the name in brackets is the holder's, not always the team.
 has_certificate() {
     local folder hash
@@ -106,9 +116,9 @@ has_certificate || fail "no $certificate certificate for the profile's team in t
 
 redact() {
     if [[ -n "$device" ]]; then
-        "$scripts/redact.sh" --device "$device" "$uuid" "$team" "$key_id" "$issuer"
+        "$scripts/redact.sh" --device "$device" "$uuid" "$watch_uuid" "$team" "$key_id" "$issuer"
     else
-        "$scripts/redact.sh" "$uuid" "$team" "$key_id" "$issuer"
+        "$scripts/redact.sh" "$uuid" "$watch_uuid" "$team" "$key_id" "$issuer"
     fi
 }
 
@@ -148,7 +158,10 @@ export_archive() {  # export_archive <method> <destination> <output folder> [xco
     <key>signingStyle</key><string>manual</string>
     <key>teamID</key><string>$team</string>
     <key>signingCertificate</key><string>$certificate</string>
-    <key>provisioningProfiles</key><dict><key>$bundle_id</key><string>$uuid</string></dict>
+    <key>provisioningProfiles</key><dict>
+        <key>$bundle_id</key><string>$uuid</string>
+        <key>$bundle_id.watchkitapp</key><string>$watch_uuid</string>
+    </dict>
     <key>manageAppVersionAndBuildNumber</key><false/>
     <key>uploadSymbols</key><true/>
 </dict>
