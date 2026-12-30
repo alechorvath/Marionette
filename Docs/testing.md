@@ -11,8 +11,11 @@ which git ignores. `.env.example` lists the keys; a variable set in the environm
 | Key | What it is | Used by |
 |---|---|---|
 | `MARIONETTE_DEVELOPMENT_PROFILE` | path to a development profile that covers `llc.turing.Marionette` and the device | building for a device, `Scripts/sign-archive.sh device` |
-| `MARIONETTE_DEVICE` | the device's UDID | the same |
+| `MARIONETTE_WATCH_DEVELOPMENT_PROFILE` | the same for the Watch app, `llc.turing.Marionette.watchkitapp`; not needed when the first covers both | the same |
+| `MARIONETTE_DEVELOPMENT_TEAM`, `MARIONETTE_BUNDLE_ID` | in place of profiles: a team's ID and a bundle identifier of its own, for Xcode to manage the signing | building for a device |
+| `MARIONETTE_DEVICE` | the device's UDID | building for a device, `Scripts/sign-archive.sh device` |
 | `MARIONETTE_DISTRIBUTION_PROFILE` | path to an App Store profile for `llc.turing.Marionette` | `Scripts/sign-archive.sh upload` |
+| `MARIONETTE_WATCH_DISTRIBUTION_PROFILE` | the same for the Watch app; not needed when the first covers both | the same |
 | `MARIONETTE_ASC_KEY`, `MARIONETTE_ASC_ISSUER` | path to an App Store Connect API key (`AuthKey_<key id>.p8`) and its issuer ID; `MARIONETTE_ASC_KEY_ID` when the file name does not give the key ID | the same |
 | `MARIONETTE_TEST_HOST_PROFILE` | the keychain profile `Scripts/with-test-host.sh` uses without `--profile` | live tests |
 
@@ -94,6 +97,19 @@ are set.
 `xcodebuild` passes a variable to the tests only when its name starts with `TEST_RUNNER_`, which it
 strips: `TEST_RUNNER_MARIONETTE_TEST_HOST=… xcodebuild test …`. The scripts do this.
 
+### Apple Watch
+
+The Watch app has UI tests of its own, which stand in for the iPhone and need only a Watch simulator:
+
+```
+xcodebuild test -project Marionette.xcodeproj -scheme MarionetteWatch \
+    -destination 'platform=watchOS Simulator,id=<simulator udid>' -derivedDataPath DerivedData
+```
+
+They launch the app with `-MarionetteWatchStatus <status>`, a `PhoneStatus` by name or `unavailable`:
+nothing is sent then, and with `ready` the trackpad's accessibility value lists what would have been.
+`-MarionetteWatchWrist airMouse|tilt` turns wrist control on.
+
 ### Donations
 
 The Support Us sheet sells one non-consumable, `Donations.productID`; App Store Connect has to offer
@@ -134,6 +150,9 @@ iOS 27.2 simulator; the iOS 27.1 one has not been tried.
   runs on an iOS 26 iPad.
 - Simulators share this Mac's network ports, so only one of them, or `marionettectl`, can hold a
   High Performance session at a time. The others get Standard.
+- The iOS 27.3 simulator never activates WatchConnectivity (`WCSession.activate()` is not answered,
+  because the runtime lacks the service it asks for installed Watch apps), so the two apps meet only on
+  devices. A Watch simulator also has no motion sensors and plays no haptics.
 - A hinge at an angle DeviceHub's poses do not offer, a real external monitor, HDR, a hardware
   keyboard on a Duo and hardware HEVC 4:4:4 decoding need a device.
 
@@ -151,13 +170,15 @@ or by hand:
 ```
 xcodebuild build -project Marionette.xcodeproj -scheme Marionette -destination 'id=<device udid>' \
     -derivedDataPath DerivedData-device CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=<team id> \
-    CODE_SIGN_IDENTITY="Apple Development" MARIONETTE_PROVISIONING_PROFILE=<profile uuid>
+    CODE_SIGN_IDENTITY="Apple Development" MARIONETTE_PROVISIONING_PROFILE=<profile uuid> \
+    MARIONETTE_WATCH_PROVISIONING_PROFILE=<profile uuid>
 xcrun devicectl device install app --device <device udid> DerivedData-device/Build/Products/Debug-iphoneos/Marionette.app
 xcrun devicectl device process launch --device <device udid> --terminate-existing llc.turing.Marionette
 ```
 
 `xcrun devicectl list devices` lists the devices. Launching fails while the device is locked; the
-install still succeeds. Launch arguments follow a `--`.
+install still succeeds. Launch arguments follow a `--`. The iPhone installs the Watch app on its Watch:
+see [Apple Watch](apple-watch.md#installing-it), also for signing with a team of your own.
 
 ## Testing by hand
 
@@ -283,7 +304,7 @@ Scripts/sign-archive.sh upload <folder>/Marionette.xcarchive.zip     # uploads t
 Scripts/sign-archive.sh check device|upload                          # checks the settings only
 ```
 
-Options (`--profile`, `--device`, `--key`, `--issuer`, `--key-id`) override `.env`. The Apple
+Options (`--profile`, `--watch-profile`, `--device`, `--key`, `--issuer`, `--key-id`) override `.env`. The Apple
 Development or Apple Distribution certificate for the profile's team must be in the login keychain.
 The script refuses a profile that has expired, is for another app or is of the wrong kind, and checks
 the signed app's entitlements before installing or uploading it.

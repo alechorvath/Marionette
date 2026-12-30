@@ -11,8 +11,10 @@ Each layer depends only on the ones below it.
 | Layer | Where | What it holds |
 |---|---|---|
 | App | `App/Marionette` | SwiftUI views and UIKit bridges. No logic of its own. |
+| | `App/MarionetteWatch` | The [trackpad on Apple Watch](apple-watch.md). |
 | Models | `Packages/MarionetteKit` | Observable models (`LibraryModel`, `SessionModel`, `ComputerEditorModel`), saved computers, prompts, the connection ladder, when to ask for a review and a donation (`SupportPrompts`), the simulated scenarios, and platform services behind protocols. |
 | Interaction | `Packages/RemoteDesktopInteraction` | Pure Swift: viewport, gesture and pointer interpreters, modifier latching, key translation, the shortcut catalogue. |
+| | `Packages/WatchLink` | What the iPhone and the Watch app share, without I/O: messages, settings, and the Watch's gestures. |
 | Rendering | `Packages/RemoteDesktopMedia` | Product `RemoteDesktopRender`: the Metal renderer and audio output every back end shares. |
 | Contract | `Packages/RemoteDesktopCore` | `RemoteDesktopBackend`, `RemoteSession`, capabilities and the value types that cross the boundary. Also `RemoteDesktopSimulated` (the back end behind UI tests and the built-in demo) and `RemoteDesktopConformance` (the suite every back end passes). |
 | Back ends | `Packages/AppleScreenSharing` | Apple's protocol. `ARDProtocol` holds messages and parsers with no I/O, `ARDCrypto` the logins, `AppleScreenSharing` the connection, the media engine and the back end. |

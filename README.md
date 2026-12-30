@@ -44,6 +44,8 @@ mode, and works with any VNC server as a fallback.
   passed through as real trackpad gestures; a hardware keyboard, mouse, trackpad or Apple Pencil; a
   keyboard bar with modifiers and function keys; a full Mac keyboard with a trackpad beside its keys,
   below the fold on iPhone Duo.
+- **Apple Watch.** A trackpad on the wrist for the session on the iPhone: slide, tap, hold to drag, and
+  scroll with the Digital Crown. See [Apple Watch](Docs/apple-watch.md).
 - **Displays.** Fits the remote display to the device, shows a second display in its own window on
   iPad, and drives an external monitor (mirrored, external only, or both displays).
 - **Discovery.** Finds Macs and SSH servers nearby with Bonjour; passwords and keys stay in the keychain.
@@ -52,8 +54,9 @@ mode, and works with any VNC server as a fallback.
 
 ## Building
 
-Needs a Mac with Xcode 27.1 or later (with the iOS platform) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-(`brew install xcodegen`). The app runs on iOS and iPadOS 26 or later.
+Needs a Mac with Xcode 27.1 or later (with the iOS and watchOS platforms) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`). The app runs on iOS and iPadOS 26 or later,
+and on watchOS 10 or later.
 
 ```
 git clone <repository> && cd <repository>
@@ -63,7 +66,11 @@ open Marionette.xcodeproj     # choose your team under Signing & Capabilities, t
 
 The Xcode project is generated from `project.yml` and is not checked in; run `xcodegen generate` after
 changing that file or adding, moving or removing a source file. To sign from the command line, pass `MARIONETTE_PROVISIONING_PROFILE=<uuid>` to
-`xcodebuild` in place of `PROVISIONING_PROFILE`.
+`xcodebuild` in place of `PROVISIONING_PROFILE`, and `MARIONETTE_WATCH_PROVISIONING_PROFILE=<uuid>` for
+the Watch app.
+
+Another team than Turing Software's needs a bundle identifier of its own: change
+`MARIONETTE_BUNDLE_ID` in `project.yml`, or pass it to `xcodebuild`.
 
 On the Mac you connect to, turn on **Screen Sharing** (System Settings › General › Sharing). Turn on
 **Remote Login** as well to use SSH tunnels and file browsing.
@@ -71,6 +78,8 @@ On the Mac you connect to, turn on **Screen Sharing** (System Settings › Gener
 ## Documentation
 
 - [Architecture](Docs/architecture.md): the layers, the packages and the decisions behind them.
+- [Apple Watch](Docs/apple-watch.md): using, setting up and installing the trackpad on Apple Watch, how
+  it works and its limits.
 - [Testing](Docs/testing.md): unit, UI, screenshot and live tests, `marionettectl`, continuous
   integration and releases.
 - [Test machines](Docs/test-machines.md): setting up the Macs and VNC servers the live tests use.
