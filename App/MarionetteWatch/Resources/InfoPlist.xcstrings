@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "The app's name under its icon.",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Marionette"
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "comment": "Shown by the system when it asks whether the app may read the Watch's movement.",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Marionette uses the movement of your wrist to move the pointer when you turn on Wrist Control."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启手腕控制后，Marionette 会使用你手腕的动作来移动指针。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

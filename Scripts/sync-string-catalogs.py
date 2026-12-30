@@ -25,8 +25,8 @@ catalogs = collections.defaultdict(dict)  # catalog path -> {key: comment}
 for extraction in extractions:
     data = json.load(open(extraction))
     parts = os.path.relpath(data["source"], root).split("/")
-    if parts[:2] == ["App", "Marionette"]:
-        catalog = "App/Marionette/Resources/Localizable.xcstrings"
+    if parts[0] == "App" and parts[1] in ("Marionette", "MarionetteWatch"):
+        catalog = "App/%s/Resources/Localizable.xcstrings" % parts[1]
     elif parts[0] == "Packages" and len(parts) > 3 and parts[2] == "Sources":
         catalog = "/".join(parts[:4]) + "/Resources/Localizable.xcstrings"
     else:

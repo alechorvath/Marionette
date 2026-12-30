@@ -272,6 +272,26 @@
         }
       }
     },
+    "Air Mouse" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空中鼠标"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        }
+      }
+    },
     "Ask Every Time" : {
       "localizations" : {
         "zh-Hans" : {
@@ -298,6 +318,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "避开摄像头"
+          }
+        }
+      }
+    },
+    "Bottom Left Corner" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左下角"
+          }
+        }
+      }
+    },
+    "Bottom Right Corner" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右下角"
           }
         }
       }
@@ -438,6 +478,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除"
+          }
+        }
+      }
+    },
+    "Clicking" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按"
           }
         }
       }
@@ -762,6 +812,16 @@
         }
       }
     },
+    "Digital Crown" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数码表冠"
+          }
+        }
+      }
+    },
     "Direct Connection, Encrypted" : {
       "localizations" : {
         "zh-Hans" : {
@@ -922,6 +982,16 @@
         }
       }
     },
+    "Drag Delay" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖移延迟"
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1028,6 +1098,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出全屏幕"
+          }
+        }
+      }
+    },
+    "Experimental" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性功能"
           }
         }
       }
@@ -1248,6 +1328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "功能键"
+          }
+        }
+      }
+    },
+    "Haptics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触感反馈"
           }
         }
       }
@@ -1862,6 +1952,16 @@
         }
       }
     },
+    "Moves the pointer with your wrist as well as your finger." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除了手指，还可以用手腕移动指针。"
+          }
+        }
+      }
+    },
     "Mute Sound" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2032,12 +2132,42 @@
         }
       }
     },
+    "No Watch Paired" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未配对手表"
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无"
+          }
+        }
+      }
+    },
+    "Not Connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接"
+          }
+        }
+      }
+    },
+    "Not Installed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装"
           }
         }
       }
@@ -2118,6 +2248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "屏幕输入"
+          }
+        }
+      }
+    },
+    "Open Marionette on Apple Watch during a session. Slide to move the pointer, tap to click, and turn the Digital Crown to scroll." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话进行时，在 Apple Watch 上打开 Marionette。滑动可移动指针，轻点可点按，转动数码表冠可滚动。"
           }
         }
       }
@@ -2318,6 +2458,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在高性能模式下，在此设备上播放电脑的声音。"
+          }
+        }
+      }
+    },
+    "Pointer" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指针"
+          }
+        }
+      }
+    },
+    "Pointer Acceleration" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指针加速"
+          }
+        }
+      }
+    },
+    "Pointer Speed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指针速度"
           }
         }
       }
@@ -2638,6 +2808,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scroll Lock"
+          }
+        }
+      }
+    },
+    "Scrolling Speed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滚动速度"
+          }
+        }
+      }
+    },
+    "Secondary Click" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助点按"
           }
         }
       }
@@ -3032,6 +3222,16 @@
         }
       }
     },
+    "Status" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
+          }
+        }
+      }
+    },
     "Step %lld: %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3152,6 +3352,16 @@
         }
       }
     },
+    "Tap to Click" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点来点按"
+          }
+        }
+      }
+    },
     "Thank you for your support!" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3198,6 +3408,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此密钥存储在安全隔区中，无法以任何方式备份、移动或恢复。如果此设备丢失、被抹掉或被更换，密钥将永久丢失。"
+          }
+        }
+      }
+    },
+    "The pointer follows your wrist as it turns. Tap the button in the corner of the watch to start and stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指针会跟随手腕转动。轻点手表角落的按钮可开始和停止。"
           }
         }
       }
@@ -3262,6 +3482,26 @@
         }
       }
     },
+    "Tilt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "倾斜"
+          }
+        }
+      }
+    },
+    "Tilt your wrist and the pointer moves that way until you level it. Tap the button in the corner of the watch to start, holding your wrist level." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "倾斜手腕，指针便会朝该方向移动，直到你将手腕放平。保持手腕水平，然后轻点手表角落的按钮来开始。"
+          }
+        }
+      }
+    },
     "To sign in with a key, add its public key to ~/.ssh/authorized_keys on the computer." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3288,6 +3528,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工具栏按钮已隐藏"
+          }
+        }
+      }
+    },
+    "Touch and Hold" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住"
+          }
+        }
+      }
+    },
+    "Touch and hold until you feel a tap, then slide to drag." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住直到感到轻触，然后滑动来拖移。"
+          }
+        }
+      }
+    },
+    "Touch and hold until you feel a tap. Then slide to drag, or lift your finger for a secondary click." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住直到感到轻触。然后滑动来拖移，或抬起手指来进行辅助点按。"
           }
         }
       }
@@ -3388,6 +3658,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上传"
+          }
+        }
+      }
+    },
+    "Use as Trackpad" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用作触控板"
           }
         }
       }
@@ -3498,6 +3778,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用法与 Mac 触控板相同。"
+          }
+        }
+      }
+    },
+    "Wrist Control" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手腕控制"
+          }
+        }
+      }
+    },
+    "Wrist Speed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手腕速度"
           }
         }
       }

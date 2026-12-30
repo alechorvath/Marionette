@@ -76,6 +76,10 @@ struct SettingsView: View {
                 Section {
                     NavigationLink("Toolbar") { ToolbarSettingsView(tools: $preferences.toolbarTools) }
                         .accessibilityIdentifier("toolbar-settings")
+                    if WatchConnection.isSupported {
+                        NavigationLink("Apple Watch") { WatchSettingsView(trackpad: environment.watch) }
+                            .accessibilityIdentifier("watch-settings")
+                    }
                 }
                 Section {
                     Picker("Clipboard Sharing", selection: $preferences.clipboardMode) {

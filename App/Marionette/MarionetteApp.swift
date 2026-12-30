@@ -10,6 +10,11 @@ import MarionetteKit
 struct MarionetteApp: App {
     @State private var bootstrap = Bootstrap()
 
+    init() {
+        // At once: the Watch can have the system launch the app without a window.
+        WatchConnection.shared.activate()
+    }
+
     var body: some Scene {
         WindowGroup(id: "library") {
             RootView(bootstrap: bootstrap) { environment in
@@ -51,6 +56,7 @@ final class Bootstrap {
         try? Tips.configure([.displayFrequency(.immediate)])
         ExternalDisplayController.shared.preferredModeOverride = environment.options.externalDisplayMode
         lifecycle = SessionLifecycle(sessions: environment.sessions)
+        WatchConnection.shared.start(environment.watch)
         donations = Donations.watch { environment.support.setDonated($0) }
         self.environment = environment
         if environment.options.autoConnect {
@@ -92,6 +98,8 @@ private final class SessionLifecycle {
                 }
             })
         }
+        // The app may have become active while the environment was being made.
+        if UIApplication.shared.applicationState == .active { sessions.applicationDidBecomeActive() }
     }
 
     /// Keeps the sessions connected (suspended) for a grace period, then ends them cleanly; they

@@ -342,6 +342,25 @@ final class ScreenshotTests: XCTestCase {
     }
 
     @MainActor
+    func testWatchSettings() {
+        capture("16c-settings-watch") { app in
+            app.openSettingsPage("watch-settings")
+            app.switches["watch-tap-to-click"].waitToExist()
+        }
+        capture("16d-settings-watch-wrist") { app in
+            app.openSettingsPage("watch-settings")
+            let wrist = app.buttons["watch-wrist-control"]
+            for _ in 0..<4 where !wrist.isHittable { app.swipeUp() }
+            wrist.waitToExist().tap()
+            app.buttons["Air Mouse"].waitToExist().tap()
+            app.sliders["Wrist Speed"].waitToExist()
+            app.swipeUp()
+            let reset = app.buttons["reset-watch"]
+            XCTAssertTrue(reset.waitToExist().isEnabled)
+        }
+    }
+
+    @MainActor
     func testToolbarSettings() {
         capture("16b-settings-toolbar") { app in
             app.openSettings()
